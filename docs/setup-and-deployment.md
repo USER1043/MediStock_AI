@@ -1,6 +1,6 @@
 # Setup, Testing and Deployment
 
-> **TL;DR** — Either run the whole stack with Docker Compose (`docker compose --profile db up --build`, see [Docker](#docker)), or run MongoDB (Docker Compose or Atlas), create `server/.env` from `.env.example` (including **`FRONTEND_URL`**), start the API with `npm run dev` in `server/` and the SPA with `npm run dev` at the root. Create the first owner account by hand, then seed demo data. Tests use Jest (`cd server && npm test`). The SPA deploys to Vercel as a static site; the API runs on any Node 18+ host. Releases are automated with release-please.
+> **TL;DR** — Either run the whole stack with Docker Compose (`docker compose --profile db up --build`, see [Docker](#docker)), or run MongoDB (Docker Compose or Atlas), create `server/.env` from `.env.example` (including **`FRONTEND_URL`**), start the API with `npm run dev` in `server/` and the SPA with `npm run dev` at the root. Create the first owner account by hand, then seed demo data. Backend tests use Jest (`cd server && npm test`); frontend tests use Vitest and lint uses ESLint (`npm test`, `npm run lint` at the root). The SPA deploys to Vercel as a static site; the API runs on any Node 18+ host. Releases are automated with release-please.
 
 ---
 
@@ -91,6 +91,8 @@ npm run dev                 # vite    → http://localhost:5173
 With the Docker database, `MONGODB_URI` needs the root credentials and `authSource`, e.g.
 `mongodb://medistock:<password>@localhost:27017/medistock?authSource=admin`.
 
+**xlsx comes from SheetJS's CDN, not npm.** SheetJS stopped publishing to npm at 0.18.5, which has known vulnerabilities in file parsing; `server/package.json` installs 0.20.3 from `https://cdn.sheetjs.com/`. npm 12 refuses URL dependencies by default, so `server/.npmrc` sets `allow-remote=root` (only URLs in `server/package.json` itself). `npm audit` does not check URL dependencies: watch the [SheetJS releases](https://cdn.sheetjs.com/) for xlsx fixes and bump the URL. The 0.20 ESM build needs `XLSX.set_fs(fs)` before `readFile`/`writeFile`, which `controllers/uploadController.js` does.
+
 ### Docker
 
 `docker-compose.yml` builds and runs the whole stack:
@@ -169,7 +171,21 @@ Never point the seed scripts at production: `seedAll` wipes collections.
 ```bash
 cd server
 npm test        # node --experimental-vm-modules jest (ESM); the whole suite, about 20 s
+npm run test:coverage   # the same, plus coverage (HTML report in server/coverage/)
 ```
+
+```bash
+# at the repository root
+npm test        # Vitest (jsdom) over src/**/*.test.{js,jsx}; npm run test:watch to re-run on save
+npm run lint    # ESLint over src/ and server/ (eslint.config.js)
+npm run test:coverage   # Vitest plus coverage (HTML report in coverage/)
+```
+
+**Frontend tests** sit next to the code they cover and use React Testing Library, with the HTTP client (`utils/axiosConfig`) mocked. They cover sign-in (`AuthContext`, `Login`, `ProtectedRoute`, the token interceptor in `axiosConfig`), the Billing page (search, FEFO batches, stock limits, cart edits, totals with 12% GST, checkout and its failure paths) and the shared utils. `src/test/setup.js` adds the DOM matchers and stubs `scrollIntoView`, which jsdom lacks. Vitest collects only `src/`, so it never runs the backend's Jest suites.
+
+**Coverage floors.** `npm run test:coverage` fails when coverage drops below the thresholds in `vite.config.js` (frontend, about 26% of lines) and `server/jest.config.js` (backend, about 72%: controllers, middleware, ML, models, routes, services and utils). CI runs it in both jobs. Raise a floor when tests are added; don't lower it to make a change pass.
+
+**Lint.** One flat config at the root covers both packages: browser globals and the React, classic react-hooks and react-refresh rules for `src/`, Node globals for `server/`. `react/prop-types` and the React Compiler rules of `eslint-plugin-react-hooks` v7 are off (see the comments in `eslint.config.js`). Errors fail CI; warnings do not.
 
 All backend tests live in `server/__tests__/` (`jest.config.js` matches only that folder). None of them uses `MONGODB_URI`: integration tests start their own MongoDB with `mongodb-memory-server` (a standalone server or a single-node replica set), so running them can never touch a real database. The first run downloads a `mongod` binary from `fastdl.mongodb.org` (or set `MONGOMS_SYSTEM_BINARY` to a local one). `__tests__/helpers/` holds a script one test runs in a child process; it is not a test.
 
@@ -185,7 +201,7 @@ All backend tests live in `server/__tests__/` (`jest.config.js` matches only tha
 
 Files that keep a copy of a server file in the frontend (`stockLevel.js`, `passwordPolicy.js`) are checked against it in the matching suite.
 
-**CI.** `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: `npm test` in `server/` (no secrets needed; `npm ci` downloads the `mongod` binary) and `npm run build` at the root.
+**CI.** `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: `npm run test:coverage` in `server/` (no secrets needed; `npm ci` downloads the `mongod` binary), and `npm run lint`, `npm run test:coverage` and `npm run build` at the root.
 
 **Load test.** `billing.concurrency.test.js` sends `CONCURRENCY_LOAD` concurrent requests per scenario (default 40) and logs how many got `201`, `409` and so on:
 
@@ -231,7 +247,6 @@ CONCURRENCY_LOAD=200 node --experimental-vm-modules node_modules/jest/bin/jest.j
 ## Known limitations
 
 - The first-owner bootstrap is manual.
-- CI runs tests and the frontend build, but there is no lint step.
 - Local-disk state (`uploads/`, `logs/`) doesn't suit horizontally scaled or ephemeral hosts.
 - The root `README.md` clone URL points to `kanishmanickam/Fullstack_Pharma_project`, and its env section omits `FRONTEND_URL`.
 

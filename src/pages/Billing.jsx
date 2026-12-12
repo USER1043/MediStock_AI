@@ -25,7 +25,13 @@ const Billing = () => {
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
   const [currentBill, setCurrentBill] = useState(null);
   const [isListening, setIsListening] = useState(false);
-  const [voiceMode, setVoiceMode] = useState(null); // 'search' or 'quantity'
+  const [voiceMode, setVoiceModeState] = useState(null); // 'search' or 'quantity'
+  // The recognizer's handlers outlive renders, so they read the mode from this ref, not from state
+  const voiceModeRef = useRef(null);
+  const setVoiceMode = (mode) => {
+    voiceModeRef.current = mode;
+    setVoiceModeState(mode);
+  };
   const [recognition, setRecognition] = useState(null);
   const [editingItem, setEditingItem] = useState(null); // Track which item is being edited
   const [editQuantity, setEditQuantity] = useState(1);
@@ -36,7 +42,8 @@ const Billing = () => {
   const [checkoutError, setCheckoutError] = useState('');
   const [isPaying, setIsPaying] = useState(false);
 
-  // Initialize Speech Recognition
+  // Initialize Speech Recognition once. One recognizer serves both modes: it is the one started, so its
+  // result handler must see the mode chosen when listening began (voiceModeRef), not the one at creation.
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -47,9 +54,9 @@ const Billing = () => {
 
       recognitionInstance.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        if (voiceMode === 'search') {
+        if (voiceModeRef.current === 'search') {
           setSearchTerm(transcript);
-        } else if (voiceMode === 'quantity') {
+        } else if (voiceModeRef.current === 'quantity') {
           // Extract numbers from transcript
           const numbers = transcript.match(/\d+/);
           if (numbers) {
@@ -71,8 +78,10 @@ const Billing = () => {
       };
 
       setRecognition(recognitionInstance);
+      // Leaving the page stops any listening still in progress
+      return () => recognitionInstance.abort?.();
     }
-  }, [voiceMode]);
+  }, []);
 
   // Fetch billing data (Medicines and Customers from API)
   useEffect(() => {
@@ -218,6 +227,8 @@ const Billing = () => {
   // Keep the highlighted row visible when arrowing through a long list
   useEffect(() => {
     if (enterPick) resultRefs.current[enterPick._id]?.scrollIntoView({ block: 'nearest' });
+  // Keyed on the id: enterPick is a new object every render, but only a change of row should scroll
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enterPick?._id]);
 
   const handleSearchKeyDown = (e) => {

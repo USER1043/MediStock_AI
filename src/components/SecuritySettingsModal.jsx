@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axiosInstance from '../utils/axiosConfig';
 import { useAuth } from '../context/AuthContext';
-import { FaShieldAlt, FaTimes, FaQrcode, FaCheckCircle, FaSpinner, FaLock } from 'react-icons/fa';
+import { FaShieldAlt, FaTimes, FaCheckCircle, FaSpinner, FaLock } from 'react-icons/fa';
 
 const SecuritySettingsModal = ({ onClose }) => {
     const { currentUser } = useAuth();

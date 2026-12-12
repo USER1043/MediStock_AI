@@ -1,4 +1,4 @@
-# Runs on every pull request and on pushes to main: backend tests and the frontend build.
+# Runs on every pull request and on pushes to main: backend tests, and the frontend lint (both packages), tests and build.
 name: CI
 
 on:
@@ -31,11 +31,12 @@ jobs:
           cache-dependency-path: server/package-lock.json
       # Installing mongodb-memory-server also downloads the mongod binary the tests use
       - run: npm ci
-      # Every suite runs on an in-memory MongoDB; none needs MONGODB_URI or other secrets
-      - run: npm test
+      # Every suite runs on an in-memory MongoDB; none needs MONGODB_URI or other secrets.
+      # Fails if coverage drops below the floor in jest.config.js
+      - run: npm run test:coverage
 
-  frontend-build:
-    name: Frontend build
+  frontend:
+    name: Frontend (lint, test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,4 +46,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # eslint.config.js at the root lints both src/ and server/
+      - run: npm run lint
+      # Fails if coverage drops below the floor in vite.config.js
+      - run: npm run test:coverage
       - run: npm run build

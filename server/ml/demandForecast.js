@@ -12,6 +12,8 @@ import { isLowStock } from '../utils/stockLevel.js';
  * Suitable for data with trend but without significant seasonality in small datasets.
  * We will then overlay manual seasonal multipliers as requested.
  */
+// Kept but not wired in yet: see docs/forecasting.md ("Holt-Winters is implemented but not used")
+// eslint-disable-next-line no-unused-vars
 const holtWintersForecast = (data, alpha, beta, horizon) => {
     if (data.length < 2) return Array(horizon).fill(data[0] || 0);
 

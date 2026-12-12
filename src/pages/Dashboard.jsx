@@ -43,7 +43,6 @@ const shortDate = (iso) => {
   return `${d.getDate()}/${d.getMonth() + 1}`;
 };
 
-const CHART_COLORS = ['#22c55e', '#f59e0b', '#3b82f6', '#a855f7', '#ef4444'];
 
 // ─── Sub-components ─────────────────────────────────────────────────────────
 

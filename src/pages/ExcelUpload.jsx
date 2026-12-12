@@ -302,7 +302,7 @@ const ExcelUpload = () => {
                   <li>
                     <code className="font-mono text-xs bg-gray-100 px-1 rounded">supplier</code> must be the name of a
                     supplier already on the Suppliers page (case does not matter). Rows with an unknown supplier are
-                    skipped. Leave it blank to keep a medicine's current supplier.
+                    skipped. Leave it blank to keep a medicine&apos;s current supplier.
                   </li>
                   <li>Max file size: 5 MB</li>
                 </ul>

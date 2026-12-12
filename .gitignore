@@ -16,4 +16,6 @@ out/
 server/logs/
 server/uploads/
 server/node_modules/
+coverage/
+server/coverage/
 MODULE*.md

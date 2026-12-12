@@ -320,7 +320,7 @@ export const deleteRecommendation = async (req, res) => {
             return notAReviewableDraft(res, existing);
         }
         res.status(200).json({ success: true, message: 'Deleted' });
-    } catch (error) {
+    } catch {
         res.status(500).json({ success: false, message: 'Error deleting' });
     }
 };

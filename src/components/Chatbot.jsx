@@ -12,21 +12,25 @@ const Chatbot = ({ onClose }) => {
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isVoiceInput, setIsVoiceInput] = useState(false);
   const [recognition, setRecognition] = useState(null);
   const messagesEndRef = useRef(null);
+  // Message ids: the greeting is 1, so new messages start at 2
+  const nextMessageId = useRef(2);
+  // The recognizer outlives renders: it sends through this ref, which always holds the latest handleSend
+  // (so the current conversation, language and loading state), not the one from when it was created
+  const handleSendRef = useRef(null);
 
-  // Initialize Speech Recognition
+  // Initialize Speech Recognition once; startVoiceInput sets its language each time it starts
   useEffect(() => {
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognitionInstance = new SpeechRecognition();
       recognitionInstance.continuous = false;
       recognitionInstance.interimResults = false;
-      recognitionInstance.lang = language === 'ta' ? 'ta-IN' : 'en-US';
+      recognitionInstance.lang = 'en-US';
 
       recognitionInstance.onstart = () => {
-        console.log(`Speech recognition started in ${language === 'ta' ? 'Tamil' : 'English'}`);
+        console.log(`Speech recognition started in ${recognitionInstance.lang}`);
       };
 
       recognitionInstance.onresult = (event) => {
@@ -34,12 +38,11 @@ const Chatbot = ({ onClose }) => {
         for (let i = event.resultIndex; i < event.results.length; i++) {
           transcript += event.results[i][0].transcript;
         }
-        console.log(`Recognized text (${language}):`, transcript);
+        console.log(`Recognized text (${recognitionInstance.lang}):`, transcript);
         setInput(transcript);
         setIsListening(false);
-        setIsVoiceInput(true);
-        // Auto-send after voice input
-        setTimeout(() => handleSend(transcript), 500);
+        // Auto-send after voice input; the answer is read aloud
+        setTimeout(() => handleSendRef.current?.(transcript, { fromVoice: true }), 500);
       };
 
       recognitionInstance.onerror = (event) => {
@@ -53,16 +56,10 @@ const Chatbot = ({ onClose }) => {
       };
 
       setRecognition(recognitionInstance);
+      // Closing the chat stops any listening still in progress
+      return () => recognitionInstance.abort?.();
     }
-
-    // Load voices for speech synthesis
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        const voices = window.speechSynthesis.getVoices();
-        console.log('Available voices:', voices.map(v => `${v.name} (${v.lang})`));
-      };
-    }
-  }, [language]);
+  }, []);
 
   // Scroll to bottom when messages update
   useEffect(() => {
@@ -151,12 +148,18 @@ const Chatbot = ({ onClose }) => {
     }
   };
 
-  const handleSend = async (text = input) => {
+  // Appends a message; functional updates, so a send never works from an outdated conversation
+  const addMessage = (text, sender) => {
+    const id = nextMessageId.current++;
+    setMessages(prev => [...prev, { id, text, sender }]);
+  };
+
+  // fromVoice: the question was spoken, so the answer is read aloud too
+  const handleSend = async (text = input, { fromVoice = false } = {}) => {
     const messageText = text || input;
     if (!messageText.trim()) return;
 
-    const userMessage = { id: messages.length + 1, text: messageText, sender: 'user' };
-    setMessages([...messages, userMessage]);
+    addMessage(messageText, 'user');
     setIsLoading(true);
 
     try {
@@ -167,11 +170,10 @@ const Chatbot = ({ onClose }) => {
 
       if (response) {
         setTimeout(() => {
-          const botMessage = { id: messages.length + 2, text: response, sender: 'bot' };
-          setMessages(prev => [...prev, botMessage]);
-          
+          addMessage(response, 'bot');
+
           // Only speak if input was from voice
-          if (isVoiceInput && !isSpeaking) {
+          if (fromVoice && !isSpeaking) {
             speak(response);
           }
         }, 300);
@@ -186,17 +188,19 @@ const Chatbot = ({ onClose }) => {
         : 'Sorry, I couldn\'t process that. Please try again.';
 
       setTimeout(() => {
-        const botMessage = { id: messages.length + 2, text: errorMessage, sender: 'bot' };
-        setMessages(prev => [...prev, botMessage]);
-        if (isVoiceInput && !isSpeaking) {
+        addMessage(errorMessage, 'bot');
+        if (fromVoice && !isSpeaking) {
           speak(errorMessage);
         }
       }, 300);
     }
 
     setInput('');
-    setIsVoiceInput(false);
   };
+
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  });
 
   return (
     <div className="fixed bottom-24 right-6 w-96 h-[500px] bg-white rounded-2xl shadow-2xl flex flex-col z-50">
@@ -210,12 +214,14 @@ const Chatbot = ({ onClose }) => {
           <button
             onClick={() => setLanguage(language === 'en' ? 'ta' : 'en')}
             className="bg-white/20 p-2 rounded-lg hover:bg-white/30"
+            aria-label={language === 'en' ? 'Switch to Tamil' : 'Switch to English'}
           >
             <FaLanguage />
           </button>
           <button
             onClick={onClose}
             className="bg-white/20 p-2 rounded-lg hover:bg-white/30"
+            aria-label="Close chat"
           >
             <FaTimes />
           </button>
@@ -280,6 +286,7 @@ const Chatbot = ({ onClose }) => {
             onClick={() => handleSend()}
             className="bg-primary-600 text-white p-2 rounded-lg hover:bg-primary-700 disabled:opacity-50"
             disabled={isListening || isLoading}
+            aria-label="Send message"
           >
             {isLoading ? <FaSpinner className="animate-spin" /> : <FaPaperPlane />}
           </button>
@@ -291,6 +298,7 @@ const Chatbot = ({ onClose }) => {
                 : 'bg-primary-600 text-white hover:bg-primary-700'
             }`}
             disabled={isLoading}
+            aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
           >
             {isListening ? <FaStop /> : <FaMicrophone />}
           </button>

@@ -204,7 +204,6 @@ const refreshTemporalData = async () => {
 
     // ── 6. SEED ALERTS & PURCHASE ORDERS ───────────────────────────────
     const purchaseOrders = [];
-    const mainSupplier = suppliers[0] || { _id: new mongoose.Types.ObjectId() };
 
     for (let i = 0; i < Math.min(3, medicines.length); i++) {
       const med = medicines[i];

@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import axiosInstance from '../utils/axiosConfig';
 import { getExpiryStatus, getStockStatus, filterMedicines, sortByFEFO } from '../utils/helpers';
 import { STOCK_LEVEL_META } from '../utils/stockLevel';
-import { FaSearch, FaSort } from 'react-icons/fa';
+import { FaSearch } from 'react-icons/fa';
 
 // Renders inventory management view.
 const Inventory = () => {

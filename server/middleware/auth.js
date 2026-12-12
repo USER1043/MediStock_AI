@@ -97,8 +97,6 @@ export const restrictStaffFrom = (...restrictedActions) => {
 
     // Check if staff is trying to access restricted action
     if (req.user.role === 'staff') {
-      const currentAction = req.path + ':' + req.method;
-      
       const isRestricted = restrictedActions.some(action => {
         if (typeof action === 'string') {
           return req.path.includes(action);

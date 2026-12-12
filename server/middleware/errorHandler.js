@@ -1,7 +1,8 @@
 import log from '../utils/logger.js';
 
 // Error handling middleware
-export const errorHandler = (err, req, res, next) => {
+// Express treats a middleware as an error handler only when it takes 4 arguments, so _next stays
+export const errorHandler = (err, req, res, _next) => {
   log('ERROR', 'API Error', {
     message: err.message,
     status: err.status || 500,
@@ -20,7 +21,7 @@ export const errorHandler = (err, req, res, next) => {
 };
 
 // Not found middleware
-export const notFound = (req, res, next) => {
+export const notFound = (req, res) => {
   log('WARN', 'Route not found', { path: req.path, method: req.method });
   res.status(404).json({
     success: false,

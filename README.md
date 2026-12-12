@@ -34,7 +34,7 @@ A clinical-grade, full-stack pharmacy inventory and management system built with
 * **Backend**: Node.js, Express, Mongoose (MongoDB Atlas / Docker Compose)
 * **AI & NLP**: TensorFlow.js, Google Gemini 3.5 Flash-Lite, Web Speech API (TTS/STT)
 * **Integrations**: Twilio API (WhatsApp), Nodemailer, PDFKit (Invoice Generation)
-* **Testing**: Jest, Supertest
+* **Testing**: Jest, Supertest (backend); Vitest, React Testing Library (frontend); ESLint
 
 ---
 
@@ -101,8 +101,13 @@ Developer documentation lives in [`docs/`](docs/README.md): architecture and dia
 
 4. **Verify with Tests:**
    ```bash
+   # Backend (Jest)
    cd server
    npm test
+
+   # Frontend (Vitest) and lint (ESLint, both packages), at the root
+   npm test
+   npm run lint
    ```
 
 ---
@@ -112,7 +117,7 @@ Developer documentation lives in [`docs/`](docs/README.md): architecture and dia
 Contributions are welcome to help improve MediStock AI. To contribute:
 1. Fork the repository and create a new feature branch (`feature/your-feature-name`).
 2. Adhere to our FEFO batch management, secure backend proxy, and MERN design patterns.
-3. Ensure all backend changes are validated by running `npm test` (Jest & Supertest).
+3. Run `npm test` in `server/` (Jest & Supertest), and `npm test` and `npm run lint` at the root (Vitest, ESLint); CI runs all three.
 4. Open a Pull Request detailing your changes and verification steps.
 
 ---
