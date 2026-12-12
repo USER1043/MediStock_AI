@@ -1,4 +1,4 @@
-# Runs on every pull request and on pushes to main: backend tests and the frontend build.
+# Runs on every pull request and on pushes to main: backend tests, and the frontend lint (both packages), tests and build.
 name: CI
 
 on:
@@ -34,8 +34,8 @@ jobs:
       # Every suite runs on an in-memory MongoDB; none needs MONGODB_URI or other secrets
       - run: npm test
 
-  frontend-build:
-    name: Frontend build
+  frontend:
+    name: Frontend (lint, test, build)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -45,4 +45,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # eslint.config.js at the root lints both src/ and server/
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
