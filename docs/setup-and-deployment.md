@@ -91,6 +91,8 @@ npm run dev                 # vite    → http://localhost:5173
 With the Docker database, `MONGODB_URI` needs the root credentials and `authSource`, e.g.
 `mongodb://medistock:<password>@localhost:27017/medistock?authSource=admin`.
 
+**xlsx comes from SheetJS's CDN, not npm.** SheetJS stopped publishing to npm at 0.18.5, which has known vulnerabilities in file parsing; `server/package.json` installs 0.20.3 from `https://cdn.sheetjs.com/`. npm 12 refuses URL dependencies by default, so `server/.npmrc` sets `allow-remote=root` (only URLs in `server/package.json` itself). `npm audit` does not check URL dependencies: watch the [SheetJS releases](https://cdn.sheetjs.com/) for xlsx fixes and bump the URL. The 0.20 ESM build needs `XLSX.set_fs(fs)` before `readFile`/`writeFile`, which `controllers/uploadController.js` does.
+
 ### Docker
 
 `docker-compose.yml` builds and runs the whole stack:
@@ -241,7 +243,6 @@ CONCURRENCY_LOAD=200 node --experimental-vm-modules node_modules/jest/bin/jest.j
 ## Known limitations
 
 - The first-owner bootstrap is manual.
-- CI runs tests and the frontend build, but there is no lint step.
 - Local-disk state (`uploads/`, `logs/`) doesn't suit horizontally scaled or ephemeral hosts.
 - The root `README.md` clone URL points to `kanishmanickam/Fullstack_Pharma_project`, and its env section omits `FRONTEND_URL`.
 

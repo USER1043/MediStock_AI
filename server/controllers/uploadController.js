@@ -6,6 +6,9 @@ import { detectAnomalies, addStockToBatches, requestPath, getStockStatus, excelR
 import { buildSupplierLookup, supplierDisplayNames } from '../utils/supplierRef.js';
 import log from '../utils/logger.js';
 
+// xlsx 0.20's ESM build has no filesystem access of its own: readFile/writeFile throw until it is given fs
+XLSX.set_fs(fs);
+
 // Row errors kept in the audit entry (the response carries all of them)
 const MAX_STORED_ROW_ERRORS = 100;
 

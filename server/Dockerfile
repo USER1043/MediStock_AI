@@ -6,7 +6,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 # Dependencies first, so source edits don't reinstall them
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY . .
