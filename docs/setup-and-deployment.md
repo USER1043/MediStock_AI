@@ -171,15 +171,19 @@ Never point the seed scripts at production: `seedAll` wipes collections.
 ```bash
 cd server
 npm test        # node --experimental-vm-modules jest (ESM); the whole suite, about 20 s
+npm run test:coverage   # the same, plus coverage (HTML report in server/coverage/)
 ```
 
 ```bash
 # at the repository root
 npm test        # Vitest (jsdom) over src/**/*.test.{js,jsx}; npm run test:watch to re-run on save
 npm run lint    # ESLint over src/ and server/ (eslint.config.js)
+npm run test:coverage   # Vitest plus coverage (HTML report in coverage/)
 ```
 
-**Frontend tests** sit next to the code they cover (`src/utils/helpers.test.js`, `src/utils/suppliers.test.js`, `src/components/ProtectedRoute.test.jsx`), use React Testing Library for components, and share `src/test/setup.js`. Vitest collects only `src/`, so it never runs the backend's Jest suites.
+**Frontend tests** sit next to the code they cover and use React Testing Library, with the HTTP client (`utils/axiosConfig`) mocked. They cover sign-in (`AuthContext`, `Login`, `ProtectedRoute`, the token interceptor in `axiosConfig`), the Billing page (search, FEFO batches, stock limits, cart edits, totals with 12% GST, checkout and its failure paths) and the shared utils. `src/test/setup.js` adds the DOM matchers and stubs `scrollIntoView`, which jsdom lacks. Vitest collects only `src/`, so it never runs the backend's Jest suites.
+
+**Coverage floors.** `npm run test:coverage` fails when coverage drops below the thresholds in `vite.config.js` (frontend, about 21% of lines) and `server/jest.config.js` (backend, about 72%: controllers, middleware, ML, models, routes, services and utils). CI runs it in both jobs. Raise a floor when tests are added; don't lower it to make a change pass.
 
 **Lint.** One flat config at the root covers both packages: browser globals and the React, classic react-hooks and react-refresh rules for `src/`, Node globals for `server/`. `react/prop-types` and the React Compiler rules of `eslint-plugin-react-hooks` v7 are off (see the comments in `eslint.config.js`). Errors fail CI; warnings do not.
 
@@ -197,7 +201,7 @@ All backend tests live in `server/__tests__/` (`jest.config.js` matches only tha
 
 Files that keep a copy of a server file in the frontend (`stockLevel.js`, `passwordPolicy.js`) are checked against it in the matching suite.
 
-**CI.** `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: `npm test` in `server/` (no secrets needed; `npm ci` downloads the `mongod` binary), and `npm run lint`, `npm test` and `npm run build` at the root.
+**CI.** `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`: `npm run test:coverage` in `server/` (no secrets needed; `npm ci` downloads the `mongod` binary), and `npm run lint`, `npm run test:coverage` and `npm run build` at the root.
 
 **Load test.** `billing.concurrency.test.js` sends `CONCURRENCY_LOAD` concurrent requests per scenario (default 40) and logs how many got `201`, `409` and so on:
 
