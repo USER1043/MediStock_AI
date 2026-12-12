@@ -183,7 +183,7 @@ npm run test:coverage   # Vitest plus coverage (HTML report in coverage/)
 
 **Frontend tests** sit next to the code they cover and use React Testing Library, with the HTTP client (`utils/axiosConfig`) mocked. They cover sign-in (`AuthContext`, `Login`, `ProtectedRoute`, the token interceptor in `axiosConfig`), the Billing page (search, FEFO batches, stock limits, cart edits, totals with 12% GST, checkout and its failure paths) and the shared utils. `src/test/setup.js` adds the DOM matchers and stubs `scrollIntoView`, which jsdom lacks. Vitest collects only `src/`, so it never runs the backend's Jest suites.
 
-**Coverage floors.** `npm run test:coverage` fails when coverage drops below the thresholds in `vite.config.js` (frontend, about 21% of lines) and `server/jest.config.js` (backend, about 72%: controllers, middleware, ML, models, routes, services and utils). CI runs it in both jobs. Raise a floor when tests are added; don't lower it to make a change pass.
+**Coverage floors.** `npm run test:coverage` fails when coverage drops below the thresholds in `vite.config.js` (frontend, about 26% of lines) and `server/jest.config.js` (backend, about 72%: controllers, middleware, ML, models, routes, services and utils). CI runs it in both jobs. Raise a floor when tests are added; don't lower it to make a change pass.
 
 **Lint.** One flat config at the root covers both packages: browser globals and the React, classic react-hooks and react-refresh rules for `src/`, Node globals for `server/`. `react/prop-types` and the React Compiler rules of `eslint-plugin-react-hooks` v7 are off (see the comments in `eslint.config.js`). Errors fail CI; warnings do not.
 

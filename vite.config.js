@@ -16,7 +16,7 @@ export default defineConfig({
       exclude: ['src/**/*.test.{js,jsx}', 'src/test/**', 'src/main.jsx'],
       reporter: ['text-summary', 'html'],
       // A floor about a point under the current numbers: raise it as tests are added, never lower it
-      thresholds: { statements: 21, branches: 21, functions: 17, lines: 20 },
+      thresholds: { statements: 25, branches: 25, functions: 20, lines: 25 },
     },
   },
 })
