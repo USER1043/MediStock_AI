@@ -31,8 +31,9 @@ jobs:
           cache-dependency-path: server/package-lock.json
       # Installing mongodb-memory-server also downloads the mongod binary the tests use
       - run: npm ci
-      # Every suite runs on an in-memory MongoDB; none needs MONGODB_URI or other secrets
-      - run: npm test
+      # Every suite runs on an in-memory MongoDB; none needs MONGODB_URI or other secrets.
+      # Fails if coverage drops below the floor in jest.config.js
+      - run: npm run test:coverage
 
   frontend:
     name: Frontend (lint, test, build)
@@ -47,5 +48,6 @@ jobs:
       - run: npm ci
       # eslint.config.js at the root lints both src/ and server/
       - run: npm run lint
-      - run: npm test
+      # Fails if coverage drops below the floor in vite.config.js
+      - run: npm run test:coverage
       - run: npm run build

@@ -9,7 +9,8 @@
     "dev": "nodemon server.js",
     "seed": "node seedFiles/seedAll.js",
     "seed:temporal": "node seedFiles/seedTemporal.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
   },
   "keywords": [
     "pharmacy",

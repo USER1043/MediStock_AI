@@ -9,5 +9,14 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     include: ['src/**/*.test.{js,jsx}'],
+    // `npm run test:coverage`: every source file counts, tested or not
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/**/*.test.{js,jsx}', 'src/test/**', 'src/main.jsx'],
+      reporter: ['text-summary', 'html'],
+      // A floor about a point under the current numbers: raise it as tests are added, never lower it
+      thresholds: { statements: 21, branches: 21, functions: 17, lines: 20 },
+    },
   },
 })
