@@ -244,10 +244,15 @@ describe('Billing voice input', () => {
     warn.mockRestore();
   });
 
-  // KNOWN BUG: the recognizer that is started was created while voiceMode was still null, so its result
-  // handler matches neither 'search' nor 'quantity' and drops what was said. These two tests describe the
-  // intended behaviour; `it.fails` passes while the bug exists. Once it is fixed, they fail: make them `it`.
-  it.fails('puts the spoken medicine name in the search box', async () => {
+  // The page used to start a recognizer created before the mode was set, which dropped every result
+  it('uses one recognizer for both modes', async () => {
+    const user = await renderBilling();
+    await user.click(screen.getByTitle('Voice search'));
+    await user.click(screen.getByTitle('Stop voice input'));
+    expect(recognizers).toHaveLength(1);
+  });
+
+  it('puts the spoken medicine name in the search box', async () => {
     const user = await renderBilling();
     await user.click(screen.getByTitle('Voice search'));
 
@@ -256,7 +261,7 @@ describe('Billing voice input', () => {
     expect(screen.getByPlaceholderText('Search by name or category...')).toHaveValue('paracetamol');
   });
 
-  it.fails('sets the quantity from a spoken number', async () => {
+  it('sets the quantity from a spoken number', async () => {
     const user = await renderBilling();
     await search(user, 'para');
     await user.click(await screen.findByRole('button', { name: /Paracetamol/ }));
@@ -265,6 +270,17 @@ describe('Billing voice input', () => {
     heard('give me 4 strips');
 
     expect(screen.getByRole('spinbutton')).toHaveValue(4);
+  });
+
+  it('stops listening when the page is left', async () => {
+    const { unmount } = render(<Billing />);
+    const [recognizer] = recognizers;
+    recognizer.abort = vi.fn();
+    await waitFor(() => expect(axiosInstance.get).toHaveBeenCalledWith('/customers'));
+
+    unmount();
+
+    expect(recognizer.abort).toHaveBeenCalled();
   });
 });
 
