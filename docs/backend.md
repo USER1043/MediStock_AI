@@ -122,7 +122,7 @@ Auth errors carry a machine-readable `errorCode`:
 | 401 | `NOT_AUTHENTICATED` | `authorize` without `req.user` |
 | 403 | `UNAUTHORIZED_ACCESS` | `authorize`: role not allowed (also returns `requiredRoles`) |
 | 403 | `OWNER_ONLY` | `ownerOnly` |
-| 403 | `STAFF_RESTRICTED` | `restrictStaffFrom` (defined and imported in `reportRoutes`, but not applied to any route yet) |
+| 403 | `STAFF_RESTRICTED` | `restrictStaffFrom` (defined in `auth.js`, but not applied to any route yet) |
 
 Uncaught errors reach `errorHandler`, which returns `{ success: false, message }` plus `stack` when `NODE_ENV=development`.
 
