@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.4.1](https://github.com/USER1043/MediStock_AI/compare/frontend-v1.4.0...frontend-v1.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **billing:** voice search and voice quantity drop what was said ([55baec9](https://github.com/USER1043/MediStock_AI/commit/55baec9085b70255951d2c7a911f21fb2255eae2))
+* **chatbot:** voice questions wipe the chat and their answers are never spoken ([08c2090](https://github.com/USER1043/MediStock_AI/commit/08c2090cda388728410274c76e9161194b37fbb0))
+* **deps:** clear all npm audit findings in the web app ([b43c9b2](https://github.com/USER1043/MediStock_AI/commit/b43c9b2bebbcc0a02b7c5a11a8631ffa0e5d58bb))
+* **deps:** clear server npm audit findings except xlsx ([3261387](https://github.com/USER1043/MediStock_AI/commit/3261387d46bc6ac305a3af4520f6d29e6969e550))
+* **deps:** install xlsx 0.20.3 from the SheetJS CDN ([ac96166](https://github.com/USER1043/MediStock_AI/commit/ac961663dd113ce20b6beb2bf1f8eb332d634e9c))
+
 ## [1.4.0](https://github.com/USER1043/MediStock_AI/compare/frontend-v1.3.0...frontend-v1.4.0) (2026-11-23)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/USER1043/MediStock_AI/compare/backend-v1.3.0...backend-v1.3.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** clear server npm audit findings except xlsx ([3261387](https://github.com/USER1043/MediStock_AI/commit/3261387d46bc6ac305a3af4520f6d29e6969e550))
+* **deps:** install xlsx 0.20.3 from the SheetJS CDN ([ac96166](https://github.com/USER1043/MediStock_AI/commit/ac961663dd113ce20b6beb2bf1f8eb332d634e9c))
+
 ## [1.3.0](https://github.com/USER1043/MediStock_AI/compare/backend-v1.2.1...backend-v1.3.0) (2026-11-23)
 
 
