@@ -238,7 +238,7 @@ const UserManagement = () => {
                       })}
                     </ul>
                     <p className="text-xs text-gray-500 mt-1">
-                      A symbol is any character that isn't a letter, a number or a space.
+                      A symbol is any character that isn&apos;t a letter, a number or a space.
                       {editingUser && ' These apply only if you set a new password.'}
                     </p>
                   </div>

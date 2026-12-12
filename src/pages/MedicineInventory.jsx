@@ -62,7 +62,6 @@ const MedicineInventory = () => {
     // ── state ──────────────────────────────────────────────
     const [form, setForm] = useState(emptyForm);
     const [medicines, setMedicines] = useState([]);
-    const [allMedicines, setAllMedicines] = useState([]); // keep full list for searches
     const [suppliers, setSuppliers] = useState([]);
     const [categories, setCategories] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
@@ -109,7 +108,6 @@ const MedicineInventory = () => {
             const res = await axiosInstance.get('/inventory');
             const data = Array.isArray(res.data.medicines) ? res.data.medicines : [];
             const rows = data.map(convertRecordToRow);
-            setAllMedicines(rows);
             setMedicines(rows);
         } catch (error) {
             console.error('Failed to fetch medicines:', error);
@@ -117,7 +115,6 @@ const MedicineInventory = () => {
         } finally {
             setLoading(false);
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Fetches active suppliers from the backend database.
@@ -129,7 +126,6 @@ const MedicineInventory = () => {
             console.error('Failed to fetch suppliers:', error);
             showSnackbar('Failed to fetch suppliers list', 'error');
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Fetches dynamic medicine categories from the backend database.

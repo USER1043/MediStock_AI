@@ -201,7 +201,7 @@ export default function DemandSetup() {
                             <p className="text-sm text-blue-700 leading-relaxed">
                                 The forecasting engine uses a <strong>TensorFlow Long Short-Term Memory (LSTM) Neural Network</strong> to analyze your historical sales data.
                                 It identifies complex sequential patterns spanning 90 days and overlays your <strong>Seasonal Multipliers</strong> to predict future demand.
-                                The "Run Forecast" action will compile the model and generate precise reorder recommendations based on dynamically learned outflow.
+                                The &quot;Run Forecast&quot; action will compile the model and generate precise reorder recommendations based on dynamically learned outflow.
                             </p>
                         </div>
                     </div>

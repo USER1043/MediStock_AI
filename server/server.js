@@ -7,7 +7,6 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import connectDB from './config/database.js';
-import log from './utils/logger.js';
 import { errorHandler, notFound, requestLogger } from './middleware/errorHandler.js';
 import boxen from 'boxen';
 
@@ -55,7 +54,7 @@ mountApiRouters(app); // /api/auth, /api/inventory, ... (see routes/index.js)
 
 // Serves uploaded files securely with defensive browser execution controls.
 app.use('/uploads', express.static('uploads', {
-  setHeaders: (res, path, stat) => {
+  setHeaders: (res) => {
     res.set('X-Content-Type-Options', 'nosniff');
     res.set('Content-Security-Policy', "default-src 'none'");
     res.set('X-Frame-Options', 'DENY');

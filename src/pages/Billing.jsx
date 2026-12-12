@@ -218,6 +218,8 @@ const Billing = () => {
   // Keep the highlighted row visible when arrowing through a long list
   useEffect(() => {
     if (enterPick) resultRefs.current[enterPick._id]?.scrollIntoView({ block: 'nearest' });
+  // Keyed on the id: enterPick is a new object every render, but only a change of row should scroll
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enterPick?._id]);
 
   const handleSearchKeyDown = (e) => {

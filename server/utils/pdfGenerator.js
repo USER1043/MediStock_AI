@@ -82,7 +82,7 @@ export const generateBillPDF = async (bill) => {
       let currentY = tableTop + 35;
       doc.fillColor('#000');
 
-      (bill.items || []).forEach((item, index) => {
+      (bill.items || []).forEach((item) => {
         if (currentY > 700) {
           doc.addPage();
           currentY = 50;

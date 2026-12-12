@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { FaUser, FaLock, FaUserMd, FaUserTie, FaShoppingCart } from 'react-icons/fa';
+import { FaUser, FaLock } from 'react-icons/fa';
 import logo from '../assets/logo.png';
 
 const Login = () => {

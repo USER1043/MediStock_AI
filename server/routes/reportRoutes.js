@@ -1,5 +1,5 @@
 import express from 'express';
-import { protect, ownerOnly, restrictStaffFrom } from '../middleware/auth.js';
+import { protect, ownerOnly } from '../middleware/auth.js';
 import {
   getSalesReport,
   getPurchaseReport,

@@ -1,6 +1,6 @@
 import {
   FaBrain, FaBell, FaBoxes, FaChartBar, FaFileExcel,
-  FaShieldAlt, FaUsers, FaSync, FaMicrophoneAlt, FaFileMedical
+  FaShieldAlt, FaMicrophoneAlt, FaFileMedical
 } from 'react-icons/fa';
 
 const features = [

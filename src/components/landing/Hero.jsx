@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FaRocket, FaChartLine, FaShieldAlt, FaBrain } from 'react-icons/fa';
+import { FaRocket, FaChartLine, FaBrain } from 'react-icons/fa';
 import logo from '../../assets/logo.png';
 
 const stats = [

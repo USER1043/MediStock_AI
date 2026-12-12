@@ -72,23 +72,8 @@ export const getSalesReport = async (req, res) => {
 // Get purchase report
 export const getPurchaseReport = async (req, res) => {
   try {
+    // `period` only labels the report: the figures are a snapshot of current stock
     const { period } = req.query;
-
-    let dateFilter = {};
-
-    if (period === 'weekly') {
-      const date = new Date();
-      date.setDate(date.getDate() - 7);
-      dateFilter = { createdAt: { $gte: date } };
-    } else if (period === 'monthly') {
-      const date = new Date();
-      date.setMonth(date.getMonth() - 1);
-      dateFilter = { createdAt: { $gte: date } };
-    } else {
-      const date = new Date();
-      date.setHours(0, 0, 0, 0);
-      dateFilter = { createdAt: { $gte: date } };
-    }
 
     const medicines = await Medicine.find();
 
