@@ -121,7 +121,7 @@ In the UI, `GET /api/forecast/trend` shows 14 days of actual sales against predi
 
 ## Known limitations
 
-- **Holt-Winters is implemented but not used.** `holtWintersForecast` (double exponential smoothing) exists in `ml/demandForecast.js`, but `computeForecast` never calls it. The pipeline is LSTM only, plus the fallbacks. The root README's "Holt-Winters" claim refers to this unused code.
+- **Holt-Winters is implemented but not used.** `holtWintersForecast` (double exponential smoothing) exists in `ml/demandForecast.js`, but `computeForecast` never calls it. The pipeline is LSTM only, plus the fallbacks.
 - **No held-out evaluation on real data.** Only synthetic-series tests exist; there's no MAPE or backtest against actual sales.
 - **Non-deterministic.** Weights are randomly initialised with no seed, so two runs on the same data can give different numbers.
 - **The trend chart can show synthetic predictions.** When no stored forecast exists for a day, `getTrendData` fills the *predicted* line with the actual (or average) value times a deterministic pseudo-random factor (0.88–1.14). That line is illustrative, not a real forecast.

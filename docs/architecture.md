@@ -128,7 +128,7 @@ Traces each feature from the screen to the data.
 | Activity log | `ActivityLog.jsx` | `/api/audit/*` | `auditController` | AuditLog |
 | Voice assistant | `components/Chatbot.jsx` | `/api/chatbot/query` | `chatbotController` | Medicine, Bill |
 
-> **Note on the root README:** it describes a *prescription upload and approval* workflow. That workflow is **not implemented** in the current API — `/api/uploads` handles **Excel inventory import**. Only an unused `generatePrescriptionPDF` helper remains in `utils/pdfGenerator.js`.
+> **Prescriptions:** there is no prescription upload or approval workflow; `/api/uploads` handles **Excel inventory import**. An unused `generatePrescriptionPDF` helper remains in `utils/pdfGenerator.js`.
 
 ---
 
