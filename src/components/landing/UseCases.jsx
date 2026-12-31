@@ -21,8 +21,8 @@ const cases = [
     points: [
       'Monitor near-expiry medicines daily',
       'Role-based access for pharmacists vs admins',
-      'Prescription records linked to dispensing',
-      'Demand forecasting by ward/department',
+      'Batch, expiry and rack tracked for every medicine',
+      'Demand forecasting per medicine',
     ],
   },
   {

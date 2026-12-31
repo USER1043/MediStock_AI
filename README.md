@@ -7,8 +7,8 @@ A clinical-grade, full-stack pharmacy inventory and management system built with
 ## Core Features and Owner Benefits
 
 ### 1. Smart Purchase Auto-Drafts (No More Stockouts or Dead Stock)
-* **The Technology**: Powered by local **TensorFlow.js (LSTM Recurrent Neural Networks)** and Holt-Winters smoothing.
-* **How it helps you**: The system automatically analyzes your last 90 days of sales to predict exactly how much of each medicine you will need in the coming weeks. It then **automatically drafts purchase orders** for your suppliers, taking the guesswork out of ordering, preventing empty shelves, and saving you from tying up cash in unsold "dead stock."
+* **The Technology**: Powered by a local **TensorFlow.js LSTM (Recurrent Neural Network)** per medicine, with monthly seasonal multipliers and a rule-based fallback for medicines with little sales history.
+* **How it helps you**: The system automatically analyzes your last 90 days of sales to predict exactly how much of each medicine you will need in the coming weeks. It then **drafts purchase orders** for your suppliers, which staff can review and adjust and the owner approves, taking the guesswork out of ordering, preventing empty shelves, and saving you from tying up cash in unsold "dead stock."
 
 ### 2. Hands-Free Bilingual Voice Assistant (Instant Stock Answers)
 * **The Technology**: Powered by a secure backend integration with **Google Gemini 3.5 Flash-Lite**.
@@ -22,9 +22,9 @@ A clinical-grade, full-stack pharmacy inventory and management system built with
 * **The Technology**: Multi-batch ledger with automatic **First-Expired, First-Out (FEFO)** sorting.
 * **How it helps you**: Stop losing money to expired medicines. The system tracks products by batch number, specific shelf/rack location, and expiry date. When generating a bill, **it automatically suggests stock from the batch closest to expiry first**, making sure you sell older inventory before it goes to waste.
 
-### 5. Secure Prescription & Order Workflow (Expand Your Shop Online)
-* **The Technology**: Secure image upload (via Multer), dynamic status pipelines, and automated Twilio WhatsApp / Nodemailer email notifications.
-* **How it helps you**: Modernize your pharmacy by letting customers securely upload photos of their prescriptions online. You can quickly review, approve, or reject uploads from a clean dashboard. Once approved, the system **automatically alerts the customer via WhatsApp and email**, keeping them informed and driving higher customer satisfaction.
+### 5. Billing Receipts & Bulk Excel Import (Less Paperwork)
+* **The Technology**: PDFKit invoices, Twilio WhatsApp and Nodemailer email notifications, and Excel import (via Multer) with row-level validation.
+* **How it helps you**: Every bill gets a PDF invoice, and registered customers **receive their bill by WhatsApp and email**. The owner is notified when a GPay payment comes in. New stock can be loaded from an Excel sheet in one go: rows naming an unknown supplier are skipped, and suspicious values (negative quantities, already-expired batches) are flagged, each with its Excel row number.
 
 ---
 
